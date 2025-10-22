@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Tiger Runner | Premium Edition</title>
+<style>
+ @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap');
+ 
+ * {
+ margin: 0;
+ padding: 0;
+ box-sizing: border-box;
+ }
+ 
+ body {
+ margin: 0;
+ background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+ display: flex;
+ justify-content: center;
+ align-items: center;
+ height: 100vh;
+ font-family: 'Poppins', sans-serif;
+ overflow: hidden;
+ }
+ 
+ body::before {
+ content: '';
+ position: fixed;
+ top: 0;
+ left: 0;
+ right: 0;
+ bottom: 0;
+ background: 
+ radial-gradient(circle at 20% 50%, rgba(120, 119, 198, 0.3), transparent 50%),
+ radial-gradient(circle at 80% 80%, rgba(240, 98, 146, 0.2), transparent 50%);
+ pointer-events: none;
+ animation: pulse 8s ease-in-out infinite;
+ }
+ 
+ @keyframes pulse {
+ 0%, 100% { opacity: 0.5; }
+ 50% { opacity: 1; }
+ }
+ 
+ .game-container {
+ position: relative;
+ z-index: 1;
+ }
+ 
+ canvas {
+ background: linear-gradient(180deg, #ffd89b 0%, #19547b 100%);
+ border: none;
+ box-shadow: 
+ 0 20px 60px rgba(0,0,0,0.3),
+ 0 0 0 1px rgba(255,255,255,0.1),
+ inset 0 1px 0 rgba(255,255,255,0.2);
+ border-radius: 24px;
+ display: block;
+ }
+ 
+ .ui-overlay {
+ position: absolute;
+ top: 20px;
+ left: 20px;
+ right: 20px;
+ display: flex;
+ justify-content: space-between;
+ align-items: flex-start;
+ pointer-events: none;
+ z-index: 10;
+ }
+ 
+ .stat-card {
+ background: rgba(255, 255, 255, 0.95);
+ backdrop-filter: blur(10px);
+ padding: 12px 20px;
+ border-radius: 16px;
+ box-shadow: 
+ 0 8px 32px rgba(0,0,0,0.1),
+ inset 0 1px 0 rgba(255,255,255,0.8);
+ font-size: 14px;
+ font-weight: 600;
+ color: #2d3748;
+ display: flex;
+ flex-direction: column;
+ gap: 4px;
+ animation: slideIn 0.5s ease-out;
+ }
+ 
+ @keyframes slideIn {
+ from {
+ opacity: 0;
+ transform: translateY(-20px);
+ }
+ to {
+ opacity: 1;
+ transform: translateY(0);
+ }
+ }
+ 
+ .stat-label {
+ font-size: 11px;
+ text-transform: uppercase;
+ letter-spacing: 1px;
+ opacity: 0.6;
+ font-weight: 500;
+ }
+ 
+ .stat-value {
+ font-size: 24px;
+ font-weight: 700;
+ background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+ -webkit-background-clip: text;
+ -webkit-text-fill-color: transparent;
+ background-clip: text;
+ }
+ 
+ .controls {
+ background: rgba(255, 255, 255, 0.95);
+ backdrop-filter: blur(10px);
+ padding: 10px 16px;
+ border-radius: 16px;
+ box-shadow: 
+ 0 8px 32px rgba(0,0,0,0.1),
+ inset 0 1px 0 rgba(255,255,255,0.8);
+ font-size: 12px;
+ color: #4a5568;
+ max-width: 300px;
+ }
+ 
+ .controls b {
+ color: #2d3748;
+ font-weight: 600;
+ }
+ 
+ .title {
+ position: absolute;
+ top: -70px;
+ left: 50%;
+ transform: translateX(-50%);
+ font-size: 48px;
+ font-weight: 700;
+ color: white;
+ text-shadow: 
+ 0 4px 20px rgba(0,0,0,0.3),
+ 0 0 40px rgba(255,255,255,0.2);
+ letter-spacing: 2px;
+ animation: titleFloat 3s ease-in-out infinite;
+ }
+ 
+ @keyframes titleFloat {
+ 0%, 100% { transform: translateX(-50%) translateY(0px); }
+ 50% { transform: translateX(-50%) translateY(-10px); }
+ }
+ 
+ .ad-banner {
+ position: absolute;
+ background: rgba(255, 255, 255, 0.95);
+ backdrop-filter: blur(10px);
+ border-radius: 12px;
+ padding: 12px;
+ box-shadow: 0 8px 32px rgba(0,0,0,0.15);
+ font-size: 11px;
+ text-align: center;
+ color: #666;
+ display: flex;
+ flex-direction: column;
+ gap: 8px;
+ animation: adSlideIn 0.5s ease-out;
+ }
+ 
+ @keyframes adSlideIn {
+ from { opacity: 0; transform: translateX(20px); }
+ to { opacity: 1; transform: translateX(0); }
+ }
+ 
+ .ad-top {
+ top: -150px;
+ left: 50%;
+ transform: translateX(-50%);
+ width: 600px;
+ height: 70px;
+ }
+ 
+ .ad-side {
+ top: 50%;
+ right: -220px;
+ transform: translateY(-50%);
+ width: 200px;
+ height: 400px;
+ }
+ 
+ .ad-content {
+ flex: 1;
+ display: flex;
+ align-items: center;
+ justify-content: center;
+ background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+ border-radius: 8px;
+ color: white;
+ font-weight: 600;
+ font-size: 14px;
+ cursor: pointer;
+ transition: transform 0.2s;
+ }
+ 
+ .ad-content:hover {
+ transform: scale(1.02);
+ }
+ 
+ .ad-label {
+ font-size: 9px;
+ color: #999;
+ text-transform: uppercase;
+ letter-spacing: 1px;
+ }
+ 
+ .earnings-panel {
+ position: absolute;
+ bottom: -80px;
+ left: 50%;
+ transform: translateX(-50%);
+ background: rgba(255, 255, 255, 0.95);
+ backdrop-filter: blur(10px);
+ padding: 16px 24px;
+ border-radius: 16px;
+ box-shadow: 0 8px 32px rgba(0,0,0,0.15);
+ display: flex;
+ gap: 24px;
+ animation: slideIn 0.5s ease-out;
+ }
+ 
+ .earnings-item {
+ display: flex;
+ flex-direction: column;
+ align-items: center;
+ gap: 4px;
+ }
+ 
+ .earnings-value {
+ font-size: 24px;
+ font-weight: 700;
+ background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+ -webkit-background-clip: text;
+ -webkit-text-fill-color: transparent;
+ background-clip: text;
+ }
+ 
+ .earnings-label {
+ font-size: 11px;
+ color: #666;
+ text-transform: uppercase;
+ letter-spacing: 1px;
+ }
+ 
+ .reward-popup {
+ position: fixed;
+ top: 50%;
+ left: 50%;
+ transform: translate(-50%, -50%) scale(0);
+ background: rgba(255, 255, 255, 0.98);
+ backdrop-filter: blur(20px);
+ padding: 40px;
+ border-radius: 24px;
+ box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+ text-align: center;
+ z-index: 1000;
+ transition: transform 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+ }
+ 
+ .reward-popup.show {
+ transform: translate(-50%, -50%) scale(1);
+ }
+ 
+ .reward-amount {
+ font-size: 48px;
+ font-weight: 700;
+ color: #11998e;
+ margin: 20px 0;
+ }
+ 
+ .watch-ad-btn {
+ background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+ color: white;
+ border: none;
+ padding: 16px 32px;
+ border-radius: 12px;
+ font-size: 16px;
+ font-weight: 600;
+ cursor: pointer;
+ transition: transform 0.2s;
+ font-family: 'Poppins', sans-serif;
+ box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+ }
+ 
+ .watch-ad-btn:hover {
+ transform: translateY(-2px);
+ box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+ }
+ 
+ .watch-ad-btn:active {
+ transform: translateY(0);
+ }
+ 
+ .close-btn {
+ background: #e0e0e0;
+ color: #666;
+ margin-left: 12px;
+ box-shadow: none;
+ }
+ 
+ .close-btn:hover {
+ background: #d0d0d0;
+ }
+ 
+ @keyframes popFade {
+ 0% {
+ opacity: 0;
+ transform: translate(-50%, -50%) scale(0.5);
+ }
+ 10% {
+ opacity: 1;
+ transform: translate(-50%, -50%) scale(1.1);
+ }
+ 20% {
+ transform: translate(-50%, -50%) scale(1);
+ }
+ 80% {
+ opacity: 1;
+ transform: translate(-50%, -50%) scale(1);
+ }
+ 100% {
+ opacity: 0;
+ transform: translate(-50%, -50%) scale(0.8);
+ }
+ }
+</style>
+</head>
+<body>
+<div class="game-container">
+ <h1 class="title">🐯 TIGER RUNNER</h1>
+ 
+ <!-- Ad Placements -->
+ <div class="ad-banner ad-top">
+ <div class="ad-label">Advertisement</div>
+ <div class="ad-content" onclick="handleAdClick('banner')">
+ 🎮 Play More Games - Click Here! 🎮
+ </div>
+ </div>
+ 
+ <div class="ad-banner ad-side">
+ <div class="ad-label">Sponsored</div>
+ <div class="ad-content" onclick="handleAdClick('sidebar')" style="font-size: 13px; padding: 20px;">
+ 🎁 Special Offer!<br><br>Get Premium<br>Unlock Features<br><br>Click to Learn More
+ </div>
+ </div>
+ 
+ <div class="ui-overlay">
+ <div style="display: flex; gap: 12px;">
+ <div class="stat-card">
+ <div class="stat-label">Score</div>
+ <div class="stat-value" id="scoreDisplay">0</div>
+ </div>
+ <div class="stat-card">
+ <div class="stat-label">Best</div>
+ <div class="stat-value" id="highScoreDisplay">0</div>
+ </div>
+ </div>
+ <div class="controls">
+ <b>SPACE/↑</b> Jump • <b>R</b> Restart<br>
+ Speed: <span id="speedDisplay" style="font-weight: 600;">4.00</span>x
+ </div>
+ </div>
+ <canvas id="game" width="1000" height="400"></canvas>
+ 
+ <!-- Earnings Panel -->
+ <div class="earnings-panel">
+ <div class="earnings-item">
+ <div class="earnings-value">$<span id="totalEarnings">0.00</span></div>
+ <div class="earnings-label">Total Earned</div>
+ </div>
+ <div class="earnings-item">
+ <div class="earnings-value"><span id="adViews">0</span></div>
+ <div class="earnings-label">Ad Views</div>
+ </div>
+ <div class="earnings-item">
+ <div class="earnings-value"><span id="adClicks">0</span></div>
+ <div class="earnings-label">Ad Clicks</div>
+ </div>
+ <div class="earnings-item">
+ <div class="earnings-value">$<span id="cpm">2.50</span></div>
+ <div class="earnings-label">CPM Rate</div>
+ </div>
+ </div>
+</div>
+
+<!-- Reward Popup -->
+<div class="reward-popup" id="rewardPopup">
+ <h2 style="margin: 0; color: #2d3748;">🎉 Game Over!</h2>
+ <div class="reward-amount">+$<span id="rewardAmount">0.00</span></div>
+ <p style="color: #666; margin: 10px 0;">Watch an ad to double your earnings!</p>
+ <div>
+ <button class="watch-ad-btn" onclick="watchRewardAd()">
+ 📺 Watch Ad (+100% Bonus)
+ </button>
+ <button class="watch-ad-btn close-btn" onclick="closeRewardPopup()">
+ Skip
+ </button>
+ </div>
+</div>
+
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+const W = canvas.width, H = canvas.height;
+
+// UI Elements
+const scoreDisplay = document.getElementById("scoreDisplay");
+const highScoreDisplay = document.getElementById("highScoreDisplay");
+const speedDisplay = document.getElementById("speedDisplay");
+const totalEarningsDisplay = document.getElementById("totalEarnings");
+const adViewsDisplay = document.getElementById("adViews");
+const adClicksDisplay = document.getElementById("adClicks");
+const cpmDisplay = document.getElementById("cpm");
+const rewardPopup = document.getElementById("rewardPopup");
+const rewardAmountDisplay = document.getElementById("rewardAmount");
+
+// Monetization Data
+let monetization = {
+ totalEarnings: 0,
+ adViews: 0,
+ adClicks: 0,
+ cpm: 2.50,
+ cpc: 0.25,
+ sessionEarnings: 0,
+ gamesPlayed: 0
+};
+
+// Ad impression tracking
+let adImpressionInterval;
+let currentGameEarnings = 0;
+
+// Game State
+let running = true, gameOver = false;
+let score = 0, highScore = 0;
+let frame = 0;
+let clouds = [], obstacles = [], particles = [], stars = [];
+
+// Tiger
+const tiger = {
+ x: 80,
+ y: H - 100,
+ w: 70,
+ h: 60,
+ vy: 0,
+ gravity: 1.1,
+ jumpForce: -16,
+ grounded: true,
+ legSwitch: false,
+ rotation: 0
+};
+
+// Environment
+const groundY = H - 40;
+let baseSpeed = 5, speed = baseSpeed;
+
+// Initialize stars
+for (let i = 0; i < 30; i++) {
+ stars.push({
+ x: Math.random() * W,
+ y: Math.random() * (groundY - 100),
+ size: Math.random() * 2 + 1,
+ twinkle: Math.random() * Math.PI * 2
+ });
+}
+
+// Particle system
+function createParticles(x, y, color) {
+ for (let i = 0; i < 8; i++) {
+ particles.push({
+ x, y,
+ vx: (Math.random() - 0.5) * 6,
+ vy: Math.random() * -4 - 2,
+ life: 1,
+ color,
+ size: Math.random() * 4 + 2
+ });
+ }
+}
+
+// Clouds
+function spawnCloud() {
+ clouds.push({
+ x: W + Math.random() * 200,
+ y: 60 + Math.random() * 100,
+ size: 40 + Math.random() * 50,
+ speed: 0.5 + Math.random() * 0.8,
+ opacity: 0.6 + Math.random() * 0.3
+ });
+}
+
+// Obstacles
+function spawnObstacle() {
+ const types = ['cactus', 'rock', 'crystal'];
+ const type = types[Math.floor(Math.random() * types.length)];
+ const h = 35 + Math.random() * 30;
+ const w = type === 'crystal' ? 20 : 15 + Math.random() * 10;
+ obstacles.push({
+ x: W + Math.random() * 100,
+ y: groundY - h,
+ w, h, type,
+ hue: Math.random() * 60 + 160
+ });
+}
+
+// Collision detection with better hitboxes
+function collides(a, b) {
+ const margin = 10;
+ return (
+ a.x + margin < b.x + b.w - margin &&
+ a.x + a.w - margin > b.x + margin &&
+ a.y + margin < b.y + b.h - margin &&
+ a.y + a.h - margin > b.y + margin
+ );
+}
+
+// Reset
+function reset() {
+ score = 0;
+ frame = 0;
+ speed = baseSpeed;
+ obstacles = [];
+ clouds = [];
+ particles = [];
+ tiger.y = groundY - tiger.h;
+ tiger.vy = 0;
+ tiger.grounded = true;
+ tiger.rotation = 0;
+ gameOver = false;
+ running = true;
+ currentGameEarnings = 0;
+ updateUI();
+ startAdImpressions();
+}
+
+// Ad Impression System
+function startAdImpressions() {
+ clearInterval(adImpressionInterval);
+ adImpressionInterval = setInterval(() => {
+ if (running && !gameOver) {
+ monetization.adViews++;
+ const impressionEarning = (monetization.cpm / 1000);
+ monetization.totalEarnings += impressionEarning;
+ currentGameEarnings += impressionEarning;
+ updateMonetizationUI();
+ }
+ }, 5000);
+}
+
+// Handle Ad Clicks
+function handleAdClick(adType) {
+ monetization.adClicks++;
+ monetization.totalEarnings += monetization.cpc;
+ currentGameEarnings += monetization.cpc;
+ updateMonetizationUI();
+ 
+ const clickMsg = document.createElement('div');
+ clickMsg.textContent = `+$${monetization.cpc.toFixed(2)}`;
+ clickMsg.style.cssText = `
+ position: fixed;
+ top: 50%;
+ left: 50%;
+ transform: translate(-50%, -50%);
+ background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+ color: white;
+ padding: 20px 40px;
+ border-radius: 16px;
+ font-size: 32px;
+ font-weight: 700;
+ font-family: Poppins, sans-serif;
+ z-index: 10000;
+ box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+ animation: popFade 1s ease-out forwards;
+ `;
+ document.body.appendChild(clickMsg);
+ setTimeout(() => clickMsg.remove(), 1000);
+}
+
+// Watch Reward Ad
+function watchRewardAd() {
+ const adOverlay = document.createElement('div');
+ adOverlay.style.cssText = `
+ position: fixed;
+ top: 0;
+ left: 0;
+ right: 0;
+ bottom: 0;
+ background: rgba(0,0,0,0.95);
+ z-index: 10001;
+ display: flex;
+ flex-direction: column;
+ align-items: center;
+ justify-content: center;
+ color: white;
+ font-family: Poppins, sans-serif;
+ `;
+ 
+ let countdown = 5;
+ adOverlay.innerHTML = `
+ <h2 style="font-size: 32px; margin-bottom: 20px;">📺 Video Ad</h2>
+ <p style="font-size: 18px; margin-bottom: 40px;">Earn double rewards!</p>
+ <div style="font-size: 64px; font-weight: 700;" id="adCountdown">${countdown}</div>
+ <p style="font-size: 14px; color: #999; margin-top: 20px;">Please wait...</p>
+ `;
+ 
+ document.body.appendChild(adOverlay);
+ 
+ const countdownInterval = setInterval(() => {
+ countdown--;
+ const countdownEl = document.getElementById('adCountdown');
+ if (countdownEl) countdownEl.textContent = countdown;
+ 
+ if (countdown <= 0) {
+ clearInterval(countdownInterval);
+ adOverlay.remove();
+ 
+ const bonus = currentGameEarnings;
+ monetization.totalEarnings += bonus;
+ monetization.adViews += 2;
+ 
+ updateMonetizationUI();
+ 
+ const successMsg = document.createElement('div');
+ successMsg.textContent = `🎉 Bonus: +$${bonus.toFixed(2)}`;
+ successMsg.style.cssText = `
+ position: fixed;
+ top: 50%;
+ left: 50%;
+ transform: translate(-50%, -50%);
+ background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+ color: white;
+ padding: 30px 50px;
+ border-radius: 20px;
+ font-size: 36px;
+ font-weight: 700;
+ font-family: Poppins, sans-serif;
+ z-index: 10000;
+ box-shadow: 0 15px 50px rgba(0,0,0,0.4);
+ animation: popFade 2s ease-out forwards;
+ `;
+ document.body.appendChild(successMsg);
+ setTimeout(() => successMsg.remove(), 2000);
+ 
+ closeRewardPopup();
+ }
+ }, 1000);
+}
+
+// Close Reward Popup
+function closeRewardPopup() {
+ rewardPopup.classList.remove('show');
+}
+
+// Update Monetization UI
+function updateMonetizationUI() {
+ totalEarningsDisplay.textContent = monetization.totalEarnings.toFixed(2);
+ adViewsDisplay.textContent = monetization.adViews;
+ adClicksDisplay.textContent = monetization.adClicks;
+ 
+ if (monetization.adClicks > 10) {
+ monetization.cpm = 3.50;
+ } else if (monetization.adClicks > 5) {
+ monetization.cpm = 3.00;
+ }
+ cpmDisplay.textContent = monetization.cpm.toFixed(2);
+}
+
+// Input
+document.addEventListener("keydown", (e) => {
+ if (e.code === "Space" || e.code === "ArrowUp") {
+ e.preventDefault();
+ if (!gameOver) jump();
+ else reset();
+ } else if (e.key.toLowerCase() === "r") {
+ e.preventDefault();
+ reset();
+ }
+});
+
+// Jump
+function jump() {
+ if (tiger.grounded) {
+ tiger.vy = tiger.jumpForce;
+ tiger.grounded = false;
+ createParticles(tiger.x + tiger.w/2, tiger.y + tiger.h, '#8bc34a');
+ }
+}
+
+// Update UI
+function updateUI() {
+ scoreDisplay.textContent = Math.floor(score);
+ highScoreDisplay.textContent = Math.floor(highScore);
+ speedDisplay.textContent = speed.toFixed(2);
+}
+
+// Update
+function update() {
+ if (!running) return;
+ frame++;
+
+ // Clouds
+ if (frame % 120 === 0) spawnCloud();
+ clouds.forEach(c => c.x -= c.speed);
+ clouds = clouds.filter(c => c.x + c.size > 0);
+
+ // Stars twinkle
+ stars.forEach(s => s.twinkle += 0.05);
+
+ // Tiger physics
+ tiger.vy += tiger.gravity;
+ tiger.y += tiger.vy;
+ 
+ if (tiger.y >= groundY - tiger.h) {
+ tiger.y = groundY - tiger.h;
+ tiger.vy = 0;
+ if (!tiger.grounded) {
+ createParticles(tiger.x + tiger.w/2, tiger.y + tiger.h, '#8bc34a');
+ }
+ tiger.grounded = true;
+ tiger.rotation = 0;
+ } else {
+ tiger.rotation = Math.min(tiger.vy * 2, 30);
+ }
+
+ if (frame % 8 === 0) tiger.legSwitch = !tiger.legSwitch;
+
+ // Obstacles - better spacing
+ if (frame % Math.max(70, 110 - Math.floor(speed) * 5) === 0) spawnObstacle();
+ obstacles.forEach(ob => ob.x -= speed);
+ obstacles = obstacles.filter(ob => ob.x + ob.w > 0);
+
+ // Particles
+ particles.forEach(p => {
+ p.x += p.vx;
+ p.y += p.vy;
+ p.vy += 0.3;
+ p.life -= 0.02;
+ });
+ particles = particles.filter(p => p.life > 0);
+
+ // Collision
+ for (let ob of obstacles) {
+ if (collides(tiger, ob)) {
+ gameOver = true;
+ running = false;
+ highScore = Math.max(highScore, score);
+ createParticles(tiger.x + tiger.w/2, tiger.y + tiger.h/2, '#ff5252');
+ updateUI();
+ clearInterval(adImpressionInterval);
+ 
+ monetization.gamesPlayed++;
+ rewardAmountDisplay.textContent = currentGameEarnings.toFixed(2);
+ setTimeout(() => {
+ rewardPopup.classList.add('show');
+ }, 1000);
+ break;
+ }
+ }
+
+ // Score - better progression
+ if (!gameOver) {
+ score += 0.1;
+ speed = baseSpeed + Math.floor(score / 150) * 0.5;
+ updateUI();
+ }
+}
+
+// Draw Tiger
+function drawTiger(t) {
+ ctx.save();
+ ctx.translate(t.x + t.w/2, t.y + t.h/2);
+ ctx.rotate(t.rotation * Math.PI / 180);
+ ctx.translate(-t.w/2, -t.h/2);
+
+ // Shadow
+ ctx.fillStyle = 'rgba(0,0,0,0.2)';
+ ctx.beginPath();
+ ctx.ellipse(t.w/2, t.h + 5, t.w/2, 8, 0, 0, Math.PI * 2);
+ ctx.fill();
+
+ // Body with gradient
+ const gradient = ctx.createLinearGradient(0, 0, 0, t.h);
+ gradient.addColorStop(0, '#ff9800');
+ gradient.addColorStop(1, '#f57c00');
+ ctx.fillStyle = gradient;
+ ctx.beginPath();
+ ctx.moveTo(12, 0);
+ ctx.lineTo(t.w - 12, 0);
+ ctx.arcTo(t.w, 0, t.w, 12, 12);
+ ctx.lineTo(t.w, t.h - 12);
+ ctx.arcTo(t.w, t.h, t.w - 12, t.h, 12);
+ ctx.lineTo(12, t.h);
+ ctx.arcTo(0, t.h, 0, t.h - 12, 12);
+ ctx.lineTo(0, 12);
+ ctx.arcTo(0, 0, 12, 0, 12);
+ ctx.closePath();
+ ctx.fill();
+
+ // Stripes
+ ctx.fillStyle = 'rgba(0,0,0,0.6)';
+ for (let i = 0; i < 5; i++) {
+ ctx.fillRect(8 + i * 11, 12, 6, 26);
+ }
+
+ // Head
+ ctx.fillStyle = '#ffb74d';
+ ctx.beginPath();
+ ctx.moveTo(t.w - 28 + 8, t.h/3 - 12);
+ ctx.lineTo(t.w - 8, t.h/3 - 12);
+ ctx.arcTo(t.w + 2, t.h/3 - 12, t.w + 2, t.h/3 - 4, 8);
+ ctx.lineTo(t.w + 2, t.h/3 + 16);
+ ctx.arcTo(t.w + 2, t.h/3 + 24, t.w - 8, t.h/3 + 24, 8);
+ ctx.lineTo(t.w - 28 + 8, t.h/3 + 24);
+ ctx.arcTo(t.w - 28, t.h/3 + 24, t.w - 28, t.h/3 + 16, 8);
+ ctx.lineTo(t.w - 28, t.h/3 - 4);
+ ctx.arcTo(t.w - 28, t.h/3 - 12, t.w - 28 + 8, t.h/3 - 12, 8);
+ ctx.closePath();
+ ctx.fill();
+
+ // Ears
+ ctx.fillStyle = '#000';
+ ctx.beginPath();
+ ctx.arc(t.w - 24, 6, 6, 0, Math.PI * 2);
+ ctx.fill();
+ ctx.beginPath();
+ ctx.arc(t.w - 6, 6, 6, 0, Math.PI * 2);
+ ctx.fill();
+ ctx.fillStyle = '#ff9800';
+ ctx.beginPath();
+ ctx.arc(t.w - 24, 7, 3, 0, Math.PI * 2);
+ ctx.fill();
+ ctx.beginPath();
+ ctx.arc(t.w - 6, 7, 3, 0, Math.PI * 2);
+ ctx.fill();
+
+ // Eye
+ ctx.fillStyle = '#fff';
+ ctx.beginPath();
+ ctx.arc(t.w - 12, 18, 5, 0, Math.PI * 2);
+ ctx.fill();
+ ctx.fillStyle = '#000';
+ ctx.beginPath();
+ ctx.arc(t.w - 11, 18, 3, 0, Math.PI * 2);
+ ctx.fill();
+ 
+ // Shine in eye
+ ctx.fillStyle = '#fff';
+ ctx.beginPath();
+ ctx.arc(t.w - 10, 17, 1.5, 0, Math.PI * 2);
+ ctx.fill();
+
+ // Nose
+ ctx.fillStyle = '#000';
+ ctx.beginPath();
+ ctx.arc(t.w - 4, 24, 3, 0, Math.PI * 2);
+ ctx.fill();
+
+ // Tail
+ ctx.strokeStyle = '#ff9800';
+ ctx.lineWidth = 6;
+ ctx.lineCap = 'round';
+ ctx.beginPath();
+ ctx.moveTo(-2, 12);
+ ctx.bezierCurveTo(-15, 8, -20, 10, -22, 6);
+ ctx.stroke();
+ ctx.strokeStyle = '#000';
+ ctx.lineWidth = 4;
+ ctx.beginPath();
+ ctx.moveTo(-20, 6);
+ ctx.lineTo(-16, 6);
+ ctx.stroke();
+
+ // Legs
+ ctx.fillStyle = '#ff9800';
+ const legOffset = t.grounded && frame % 16 < 8 ? 4 : -4;
+ ctx.fillRect(8, t.h - 8, 12, 8);
+ ctx.fillRect(t.w - 24 + legOffset, t.h - 8, 12, 8);
+
+ ctx.restore();
+}
+
+// Draw
+function draw() {
+ // Sky gradient
+ const skyGradient = ctx.createLinearGradient(0, 0, 0, groundY);
+ skyGradient.addColorStop(0, '#ffd89b');
+ skyGradient.addColorStop(0.5, '#ffa751');
+ skyGradient.addColorStop(1, '#19547b');
+ ctx.fillStyle = skyGradient;
+ ctx.fillRect(0, 0, W, H);
+
+ // Stars
+ stars.forEach(s => {
+ const alpha = (Math.sin(s.twinkle) + 1) / 2;
+ ctx.fillStyle = `rgba(255, 255, 255, ${alpha * 0.8})`;
+ ctx.beginPath();
+ ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+ ctx.fill();
+ });
+
+ // Sun
+ const sunGradient = ctx.createRadialGradient(W - 100, 80, 10, W - 100, 80, 50);
+ sunGradient.addColorStop(0, '#fffacd');
+ sunGradient.addColorStop(0.5, '#ffd700');
+ sunGradient.addColorStop(1, 'rgba(255, 215, 0, 0)');
+ ctx.fillStyle = sunGradient;
+ ctx.beginPath();
+ ctx.arc(W - 100, 80, 50, 0, Math.PI * 2);
+ ctx.fill();
+
+ // Clouds
+ clouds.forEach(c => {
+ ctx.fillStyle = `rgba(255, 255, 255, ${c.opacity})`;
+ ctx.beginPath();
+ ctx.ellipse(c.x, c.y, c.size, c.size / 2.2, 0, 0, Math.PI * 2);
+ ctx.fill();
+ ctx.beginPath();
+ ctx.ellipse(c.x + c.size/2, c.y - c.size/4, c.size * 0.7, c.size / 2.5, 0, 0, Math.PI * 2);
+ ctx.fill();
+ ctx.beginPath();
+ ctx.ellipse(c.x - c.size/2, c.y - c.size/5, c.size * 0.6, c.size / 2.8, 0, 0, Math.PI * 2);
+ ctx.fill();
+ });
+
+ // Ground
+ const groundGradient = ctx.createLinearGradient(0, groundY, 0, H);
+ groundGradient.addColorStop(0, '#8bc34a');
+ groundGradient.addColorStop(1, '#689f38');
+ ctx.fillStyle = groundGradient;
+ ctx.fillRect(0, groundY, W, H - groundY);
+ 
+ // Ground line
+ ctx.strokeStyle = '#558b2f';
+ ctx.lineWidth = 4;
+ ctx.beginPath();
+ ctx.moveTo(0, groundY);
+ ctx.lineTo(W, groundY);
+ ctx.stroke();
+
+ // Grass details
+ ctx.strokeStyle = '#7cb342';
+ ctx.lineWidth = 2;
+ for (let i = 0; i < W; i += 30) {
+ const x = (i - frame * speed / 2) % W;
+ ctx.beginPath();
+ ctx.moveTo(x, groundY);
+ ctx.lineTo(x - 3, groundY - 8);
+ ctx.stroke();
+ ctx.beginPath();
+ ctx.moveTo(x, groundY);
+ ctx.lineTo(x + 3, groundY - 6);
+ ctx.stroke();
+ }
+
+ // Obstacles
+ obstacles.forEach(ob => {
+ if (ob.type === 'cactus') {
+ const cactusGradient = ctx.createLinearGradient(ob.x, ob.y, ob.x, ob.y + ob.h);
+ cactusGradient.addColorStop(0, '#4caf50');
+ cactusGradient.addColorStop(1, '#2e7d32');
+ ctx.fillStyle = cactusGradient;
+ 
+ // Main body
+ ctx.fillRect(ob.x, ob.y, ob.w, ob.h);
+ 
+ // Arms
+ ctx.fillRect(ob.x - 6, ob.y + 10, 6, 14);
+ ctx.fillRect(ob.x + ob.w, ob.y + 16, 6, 14);
+ 
+ // Spikes
+ ctx.fillStyle = '#1b5e20';
+ for (let i = 0; i < 4; i++) {
+ ctx.fillRect(ob.x + 2, ob.y + 8 + i * 8, 2, 4);
+ ctx.fillRect(ob.x + ob.w - 4, ob.y + 8 + i * 8, 2, 4);
+ }
+ } else if (ob.type === 'crystal') {
+ ctx.save();
+ ctx.translate(ob.x + ob.w/2, ob.y + ob.h);
+ const crystalGradient = ctx.createLinearGradient(0, -ob.h, 0, 0);
+ crystalGradient.addColorStop(0, `hsl(${ob.hue}, 70%, 60%)`);
+ crystalGradient.addColorStop(1, `hsl(${ob.hue}, 70%, 40%)`);
+ ctx.fillStyle = crystalGradient;
+ ctx.beginPath();
+ ctx.moveTo(0, -ob.h);
+ ctx.lineTo(-ob.w/2, 0);
+ ctx.lineTo(ob.w/2, 0);
+ ctx.closePath();
+ ctx.fill();
+ 
+ // Shine
+ ctx.fillStyle = `rgba(255, 255, 255, 0.4)`;
+ ctx.beginPath();
+ ctx.moveTo(-2, -ob.h + 8);
+ ctx.lineTo(-6, -ob.h/2);
+ ctx.lineTo(-2, -ob.h/2 + 6);
+ ctx.closePath();
+ ctx.fill();
+ ctx.restore();
+ } else {
+ const rockGradient = ctx.createRadialGradient(ob.x + ob.w/2, ob.y + ob.h/3, 0, ob.x + ob.w/2, ob.y + ob.h/2, ob.h);
+ rockGradient.addColorStop(0, '#78909c');
+ rockGradient.addColorStop(1, '#455a64');
+ ctx.fillStyle = rockGradient;
+ ctx.beginPath();
+ ctx.ellipse(ob.x + ob.w/2, ob.y + ob.h/2, ob.w/2, ob.h/2, 0, 0, Math.PI * 2);
+ ctx.fill();
+ }
+ });
+
+ // Particles
+ particles.forEach(p => {
+ ctx.fillStyle = p.color;
+ ctx.globalAlpha = p.life;
+ ctx.beginPath();
+ ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+ ctx.fill();
+ ctx.globalAlpha = 1;
+ });
+
+ // Tiger
+ drawTiger(tiger);
+
+ // Game over overlay
+ if (gameOver) {
+ ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
+ ctx.fillRect(0, 0, W, H);
+ 
+ ctx.fillStyle = '#fff';
+ ctx.font = 'bold 64px Poppins';
+ ctx.textAlign = 'center';
+ ctx.shadowColor = 'rgba(0,0,0,0.5)';
+ ctx.shadowBlur = 20;
+ ctx.fillText('GAME OVER', W / 2, H / 2 - 40);
+ 
+ ctx.font = '24px Poppins';
+ ctx.shadowBlur = 10;
+ ctx.fillText(`Final Score: ${Math.floor(score)}`, W / 2, H / 2 + 20);
+ 
+ ctx.font = '18px Poppins';
+ ctx.fillStyle = '#ffd89b';
+ ctx.fillText('Press SPACE or ↑ to Restart', W / 2, H / 2 + 60);
+ ctx.shadowBlur = 0;
+ ctx.textAlign = 'left';
+ }
+}
+
+// Game Loop
+function loop() {
+ update();
+ draw();
+ requestAnimationFrame(loop);
+}
+
+reset();
+loop();
+</script>
+</body>
+</html>
